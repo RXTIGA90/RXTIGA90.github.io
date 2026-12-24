@@ -31,26 +31,35 @@
 <p class="s" style="max-width:640px;font-size:19px">PS5·스위치 화면을 PC로 받아 프레임을 늘려 주는 무료 윈도우 프로그램이에요.</p>
 <a class="btn go" href="https://github.com/RXTIGA90/peussok/releases/latest">다운로드</a><a class="btn" href="#gpu">내 GPU로 되나요?</a>
 <div class="win">
-<div class="bar"><img src="icon-512.png" alt=""><b>프쏙</b><div class="seg" role="group" aria-label="장면 고르기"><button type="button" data-s="bike" aria-pressed="true">오토바이</button><button type="button" data-s="car" aria-pressed="false">자동차</button><button type="button" data-s="boat" aria-pressed="false">보트</button></div></div>
+<div class="bar"><img src="icon-512.png" alt=""><b>프쏙</b><div class="seg" role="group" aria-label="장면 고르기"><button type="button" data-s="car" aria-pressed="true">자동차</button><button type="button" data-s="run" aria-pressed="false">달리기</button><button type="button" data-s="bike" aria-pressed="false">오토바이</button><button type="button" data-s="boat" aria-pressed="false">보트</button></div></div>
 <div class="app">
 <div class="side">
 <button class="ring" id="ring" type="button"><b>120 fps</b><small>원본 30 fps</small><small id="rt">눌러서 멈추기</small></button>
 <div class="row pc"><span>입력</span><b>4K 30fps</b></div>
 <div class="row"><span>모델</span><b>NVIDIA VFG</b></div>
 <div class="row"><span>배수</span><b>4배</b></div>
+<div class="row pc"><span>영상 화질</span><b id="q">1080p</b></div>
 <button class="full" id="full" type="button">전체 화면<i>으로 보기</i></button>
 </div>
-<div class="vid" id="vid"><video id="v" muted loop playsinline autoplay preload="metadata" poster="bike.jpg" aria-label="왼쪽은 원본 30fps, 오른쪽은 프쏙 120fps인 게임 화면 비교"><source src="bike-m.mp4" type="video/mp4" media="(max-width:820px)"><source src="bike.mp4" type="video/mp4"></video>
+<div class="vid" id="vid"><video id="v" muted loop playsinline autoplay preload="metadata" poster="car.jpg" aria-label="왼쪽은 원본 30fps, 오른쪽은 프쏙 120fps인 게임 화면 비교"></video>
 <span class="tagv l">원본 <b>30fps</b></span><span class="tagv r">프쏙 <b>120fps</b></span></div>
 </div></div>
-<p class="s" style="font-size:15px">프쏙으로 녹화한 화면이에요. 120Hz 이상 모니터에서 차이가 가장 잘 보여요. 휴대폰에서는 오른쪽이 60fps로 나와요.</p>
+<p class="s" style="font-size:15px">프쏙으로 녹화한 화면이에요. 4K 모니터에서는 4K로 나와요. 120Hz 이상 모니터에서 차이가 가장 잘 보여요. 휴대폰에서는 오른쪽이 60fps로 나와요.</p>
 <script>
 (function(){var v=document.getElementById('v'),r=document.getElementById('ring'),t=document.getElementById('rt'),b=document.getElementById('vid'),f=document.getElementById('full');
 function s(){r.classList.toggle('off',v.paused);t.textContent=v.paused?'눌러서 재생':'눌러서 멈추기'}
 v.addEventListener('play',s);v.addEventListener('pause',s);r.onclick=function(){v.paused?v.play():v.pause()};
 f.onclick=function(){if(b.requestFullscreen)b.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
-document.querySelectorAll('.seg button').forEach(function(k){k.onclick=function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x===k)});var n=k.dataset.s;v.poster=n+'.jpg';v.src=n+(matchMedia('(max-width:820px)').matches?'-m':'')+'.mp4';v.play()}});
-if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.autoplay=false;v.pause()}s()})();
+var q=document.getElementById('q'),x='',cur='car',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function load(p){v.poster=cur+'.jpg';v.src=cur+x+'.mp4';if(p)v.play().catch(function(){})}
+function set(e){x=e;q.textContent=e==='-4k'?'4K':e==='-m'?'720p':'1080p'}
+v.addEventListener('error',function(){if(x==='-4k'){set('');load(true)}});
+document.querySelectorAll('.seg button').forEach(function(k){k.onclick=function(){document.querySelectorAll('.seg button').forEach(function(o){o.setAttribute('aria-pressed',o===k)});cur=k.dataset.s;load(true)}});
+if(still)v.autoplay=false;
+if(matchMedia('(max-width:820px)').matches){set('-m');load(!still)}
+else if(navigator.mediaCapabilities&&Math.max(screen.width,screen.height)*devicePixelRatio>=2500){navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="av01.0.14M.10"',width:3840,height:2160,bitrate:9500000,framerate:120}}).then(function(i){if(i.supported&&i.smooth&&i.powerEfficient)set('-4k')}).catch(function(){}).then(function(){load(!still)})}
+else load(!still);
+s()})();
 </script>
 </section>
 <h2 id="what">프쏙이 하는 일</h2>
