@@ -42,9 +42,9 @@
 <button class="full" id="full" type="button">전체 화면<i>으로 보기</i></button>
 </div>
 <div class="vid" id="vid"><video id="v" muted loop playsinline autoplay preload="metadata" poster="car.jpg" aria-label="왼쪽은 원본 30fps, 오른쪽은 프쏙 120fps인 게임 화면 비교"></video>
-<span class="tagv l">원본 <b>30fps</b></span><span class="tagv r">프쏙 <b>120fps</b></span></div>
+<span class="tagv l">원본 <b>30fps</b></span><span class="tagv r">프쏙 <b>120fps</b></span><span class="tagv sp">0.5배속</span></div>
 </div></div>
-<p class="s" style="font-size:15px">프쏙으로 녹화한 화면이에요. 4K에서 끊기면 1080p로 바꿔 보세요. 120Hz 이상 모니터에서 차이가 가장 잘 보여요. 휴대폰에서는 오른쪽이 60fps로 나와요.</p>
+<p class="s" style="font-size:15px">프쏙으로 녹화한 화면이에요. <span class="wo">4K에서 끊기면 1080p로 바꿔 보세요. 120Hz 이상 모니터에서 차이가 가장 잘 보여요.</span><span class="po">위는 원본, 아래는 프쏙이에요. 휴대폰에서도 차이가 잘 보이게 0.5배속으로 보여 드려요.</span></p>
 <script>
 (function(){var v=document.getElementById('v'),r=document.getElementById('ring'),t=document.getElementById('rt'),b=document.getElementById('vid'),f=document.getElementById('full');
 function s(){r.classList.toggle('off',v.paused);t.textContent=v.paused?'눌러서 재생':'눌러서 멈추기'}
@@ -52,9 +52,10 @@ v.addEventListener('play',s);v.addEventListener('pause',s);r.onclick=function(){
 f.onclick=function(){if(b.requestFullscreen)b.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
 var Q=document.querySelectorAll('[data-q]'),x='',cur='car',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 var N={"car":{"t":29,"-hd":3,"-4k":4},"run":{"t":34.5,"-hd":3,"-4k":5},"bike":{"t":40,"-hd":4,"-4k":6},"boat":{"t":35.5,"-hd":3,"-4k":5}},no=0,url;
-function load(p){var id=++no,q=x||'-hd',c=cur;v.poster=c+'.jpg';if(url){URL.revokeObjectURL(url);url=''}
+function load(p){var id=++no,q=x||'-hd',c=cur;v.poster=c+(q==='-p'?'-p':'')+'.jpg';if(url){URL.revokeObjectURL(url);url=''}
 var T='video/mp4; codecs="'+(q==='-4k'?'av01.0.14M.10':'avc1.640033')+'"';
-if(q==='-m'||!window.MediaSource||!MediaSource.isTypeSupported(T))v.src=c+'-m.mp4';
+if(q==='-p')v.src=c+'-p.mp4';
+else if(q==='-m'||!window.MediaSource||!MediaSource.isTypeSupported(T))v.src=c+'-m.mp4';
 else{var m=new MediaSource();v.src=url=URL.createObjectURL(m);
 m.addEventListener('sourceopen',async function(){try{var b=m.addSourceBuffer(T),z,k;m.duration=N[c].t;
 for(var i=0;i<N[c][q];i++){var g=await fetch(c+q+'-'+i+'.m4s');if(!g.ok)throw 0;z=g.body.getReader();
@@ -63,13 +64,13 @@ while(id===no&&b.buffered.length&&b.buffered.end(b.buffered.length-1)-v.currentT
 if(id===no)m.endOfStream()}catch(e){if(id===no)bad()}},{once:true})}
 if(p)v.play().catch(function(){})}
 function bad(){set(x==='-4k'?'':'-m');load(true)}
-function set(e){x=e;Q.forEach(function(o){o.setAttribute('aria-pressed',o.dataset.q===e)})}
+function set(e){x=e;document.documentElement.classList.toggle('ph',e==='-p');v.setAttribute('aria-label',(e==='-p'?'위는 원본 30fps, 아래는 프쏙 120fps를 0.5배속으로 보여 주는':'왼쪽은 원본 30fps, 오른쪽은 프쏙 120fps인')+' 게임 화면 비교');Q.forEach(function(o){o.setAttribute('aria-pressed',o.dataset.q===e)})}
 Q.forEach(function(o){o.onclick=function(){var p=v.currentTime;set(o.dataset.q);load(true);v.addEventListener('loadedmetadata',function(){v.currentTime=p},{once:true})}});
 v.addEventListener('error',function(){if(x!=='-m')bad()});
 document.querySelectorAll('[data-s]').forEach(function(k){k.onclick=function(){document.querySelectorAll('[data-s]').forEach(function(o){o.setAttribute('aria-pressed',o===k)});cur=k.dataset.s;load(true)}});
 if(still)v.autoplay=false;
 var away=false;if(window.IntersectionObserver)new IntersectionObserver(function(e){if(!e[e.length-1].isIntersecting){if(!v.paused){away=true;v.pause()}}else if(away){away=false;v.play().catch(function(){})}}).observe(b);
-if(matchMedia('(max-width:820px)').matches){set('-m');load(!still)}
+if(matchMedia('(max-width:820px)').matches){set('-p');load(!still)}
 else if(navigator.mediaCapabilities&&Math.max(screen.width,screen.height)*devicePixelRatio>=2500){navigator.mediaCapabilities.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="av01.0.14M.10"',width:3840,height:2160,bitrate:9500000,framerate:120}}).then(function(i){if(i.supported&&i.smooth&&i.powerEfficient)set('-4k')}).catch(function(){}).then(function(){load(!still)})}
 else load(!still);
 s()})();
